@@ -18,6 +18,20 @@ export type DraftData = {
 export const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 export const string = (value: unknown) => typeof value === "string" ? value.trim() : "";
+
+export function questionGapDetail(label: string, detail?: string) {
+  if (!detail) return detail;
+  const colon = detail.indexOf(":");
+  if (colon < 0) return detail;
+  const normalize = (text: string) => text.trim().replaceAll("’", "'").toLowerCase();
+  const prefix = normalize(detail.slice(0, colon));
+  const gap = normalize(label);
+  const name = normalize(label.match(/^\p{Lu}[\p{L}'’]*(?: \p{Lu}[\p{L}'’]*)*/u)?.[0] ?? "");
+  if (!prefix || (prefix !== gap && prefix !== name && `${prefix}'s` !== name)) return detail;
+  const rest = detail.slice(colon + 1).trim();
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
 const array = (value: unknown) => Array.isArray(value) ? value : [];
 const number = new Intl.NumberFormat("en-US");
 const kinds: Record<string, string> = {

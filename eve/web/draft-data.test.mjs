@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrangeDraft, citationFailure, readDraft } from "./draft-data.ts";
+import { arrangeDraft, citationFailure, questionGapDetail, readDraft } from "./draft-data.ts";
 
 const owner = { name: "Dana Ellery", kind: "person" };
 const company = { name: "Birch Avenue LLC", kind: "llc" };
 const page = { doc: "ira.md", at: "p. 1" };
 const asset = { name: "Dana’s IRA", kind: "retirement", value: { usd: 390000, source: page } };
 const encode = (model) => JSON.stringify({ modelJson: JSON.stringify(model) });
+
+test("removes only a repeated label or leading name from the question's action", () => {
+  assert.equal(questionGapDetail("Dana's will", "Dana's will: if one exists, add it to the folder."),
+    "If one exists, add it to the folder.");
+  assert.equal(questionGapDetail("Dana’s will", "Dana: add the signed copy."), "Add the signed copy.");
+  assert.equal(questionGapDetail("Dana's will", "Ask Dana: is there a signed copy?"),
+    "Ask Dana: is there a signed copy?");
+  assert.equal(questionGapDetail("Dana's will", "Add the signed copy."), "Add the signed copy.");
+});
 
 test("publishes complete input records, with citation counts and gaps from the model", async () => {
   const model = {

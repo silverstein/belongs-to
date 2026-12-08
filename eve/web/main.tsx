@@ -5,7 +5,7 @@ import { ClientError } from "eve/client";
 import { activeTurn, openInteractions, type InteractionRequest } from "eve/events";
 import { Streamdown, defaultRehypePlugins } from "streamdown";
 import { reviewActivity, useReviewSession, type DocumentInfo } from "./activity";
-import { object, readDraft, type Citation, type DraftData, type Gap } from "./draft-data";
+import { object, questionGapDetail, readDraft, type Citation, type DraftData, type Gap } from "./draft-data";
 import { Checker, count, Documents, DraftPanel, FactKey, Household, Mark, PagePeek } from "./review-panels";
 import { ReviewPacket, isPacket } from "./packet";
 import examples from "./generated/examples.json";
@@ -75,9 +75,12 @@ function FamilyQuestion({ request, gaps, disabled, answer, addDocument }: {
   return <section className="question" aria-labelledby="qH">
     <h2 id="qH" className="d2"><Mark kind="gold" /><span>{title}</span></h2>
     {review && gaps.length > 0 && <>
-      <ul className="q-gaps">{gaps.map(({ text, detail }) => <li key={text}>
-        <Mark kind="missing" /><span className="g">{text}</span>
-        {detail && <span className="s"><em>Would settle it:</em> {detail}</span>}</li>)}</ul>
+      <ul className="q-gaps">{gaps.map(({ text, detail }) => {
+        const action = questionGapDetail(text, detail);
+        return <li key={text}>
+          <Mark kind="missing" /><span className="g">{text}</span>
+          {action && <span className="s"><em>Would settle it:</em> {action}</span>}</li>;
+      })}</ul>
       <p className="q-open">You can see the pages with these gaps left open.</p>
     </>}
     {options.length > 0 && <div className="q-actions">{options.map((option, index) => {
