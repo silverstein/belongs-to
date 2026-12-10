@@ -34,9 +34,9 @@ const regressions = {
     description: "Return a field error for an Ellery draft missing its death view title",
     request: "Try an Ellery draft with no death view title, then add it.",
   },
-  intake: {
-    description: "Answer Ellery intake before one checked review and packet",
-    request: "Ask the Ellery intake questions before drafting.",
+  placeholder: {
+    description: "Keep the archived placeholder from opening before the checked review",
+    request: "Try the archived placeholder question.",
   },
   headline: {
     description: "Ask again after the checked headline changes",
@@ -58,23 +58,17 @@ const scenarios = [
   { name: "park" as const, regression: "layout" as const },
   { name: "park" as const, regression: "facts" as const },
   { name: "ellery" as const, regression: "title" as const },
-  { name: "ellery" as const, regression: "intake" as const },
+  { name: "ellery" as const, regression: "placeholder" as const },
   { name: "park" as const, regression: "headline" as const },
   { name: "park" as const, regression: "pageFacts" as const },
   { name: "park" as const, regression: "more" as const },
 ];
 
 const localModule = (path: string) => pathToFileURL(resolve(process.cwd(), path)).href;
-const maxIntakeQuestions = 3;
-
-function pendingQuestion(view: SessionView, tool: string) {
-  return openInteractions(view).find(({ answer, call, request }) =>
-    answer === undefined && call?.name === tool && request.kind === "question");
-}
-
 function pendingReviewQuestion(view: SessionView) {
-  const question = pendingQuestion(view, "finish_review");
-  return question?.request.options?.some(({ id }) => id === "show") ? question : undefined;
+  return openInteractions(view).find(({ answer, call, request }) =>
+    answer === undefined && call?.name === "finish_review" && request.kind === "question"
+    && request.options?.some(({ id }) => id === "show"));
 }
 
 async function gradeFacts(name: keyof typeof cases, raw: ReturnType<typeof JSON.parse>, uploadNames: ReadonlyMap<string, string>) {
@@ -127,6 +121,8 @@ export default scenarios.map(({ name, regression }) => defineEval({
       type: "file" as const, filename, mediaType: "text/markdown", data: Buffer.from(sources[sourceName]).toString("base64"),
     }));
     const session = await t.session();
+    const questionTools = () => session.events.flatMap((event) =>
+      event.type === "interaction.opened" && event.data.request.kind === "question" ? [event.data.origin?.call?.name] : []);
     // Eve 1.5.0 gives start a text-only type. Its driver uses the same
     // message path as send, including inline file parts.
     const start = session.start.bind(session) as
@@ -152,29 +148,9 @@ export default scenarios.map(({ name, regression }) => defineEval({
       let turn = await inFlight.result();
       inFlight = undefined;
 
-      const intakeAnswers = new Map<string, string>();
-      while (!pendingReviewQuestion(turn.view)) {
-        const intake = pendingQuestion(turn.view, "ask_question");
-        if (!intake) break;
-        t.log(`Intake question ${intakeAnswers.size + 1}: ${JSON.stringify(intake.request.prompt)}`);
-        if (intakeAnswers.size === maxIntakeQuestions || intakeAnswers.has(intake.interactionId)) {
-          t.check(false, equals(true)).label("Intake opened the review within three answers and did not repeat a pending question");
-          return;
-        }
-        const options = intake.request.options ?? [];
-        const option = options.find(({ label }) => /\brecommended\b/i.test(label)) ?? options[0];
-        if (!option) {
-          t.check(false, equals(true)).label("The intake question offered a choice the eval could answer");
-          return;
-        }
-        t.log(`Answering intake with ${JSON.stringify(option.label)}.`);
-        const next = await respond(intake.interactionId, option.id, `Eve accepted intake answer ${intakeAnswers.size + 1}`);
-        if (!next) return;
-        intakeAnswers.set(intake.interactionId, option.id);
-        turn = next;
-      }
-
       turn.awaitingInput();
+      t.check(questionTools(), equals(["finish_review"]))
+        .label("The checked draft opened the first question");
       let question = pendingReviewQuestion(turn.view);
       t.check(Boolean(question), equals(true)).label("Eve paused at the review gate");
       if (!question) {
@@ -199,10 +175,6 @@ export default scenarios.map(({ name, regression }) => defineEval({
         t.check(completedReviews.some((row) => (row.output as ReviewResult | undefined)?.errors?.some((error) =>
           error.includes("at-a-death needs text in title."))), equals(true))
           .label("The missing title received a field error before the question");
-      }
-      if (regression === "intake") {
-        t.check([...intakeAnswers.values()], equals(["Ohio (Recommended)", "Use the uploaded documents"]))
-          .label("Intake chose the recommended option, then the first option when no choice was recommended");
       }
       if (regression === "pageFacts") {
         const errors = completedReviews.flatMap((row) => (row.output as ReviewResult | undefined)?.errors ?? []);
@@ -241,9 +213,7 @@ export default scenarios.map(({ name, regression }) => defineEval({
         question = pendingReviewQuestion(answered.view);
       }
 
-      const reviewQuestions = session.events.filter((event) =>
-        event.type === "interaction.opened" && event.data.origin?.call?.name === "finish_review");
-      t.check(reviewQuestions.length, equals(reviewCount)).label(reviewCount === 1
+      t.check(questionTools(), equals(Array(reviewCount).fill("finish_review"))).label(reviewCount === 1
         ? "The family saw exactly one review question" : "The family saw a new confirmation");
       if (regression === "layout") {
         t.check(calls(answered.view, { name: "finish_review" }).filter((row) =>

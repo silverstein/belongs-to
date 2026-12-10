@@ -1,5 +1,5 @@
 import "./stage.mjs";
-import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evidenceUploadNames } from "../evals/upload-names.mjs";
@@ -7,6 +7,7 @@ import { evidenceUploadNames } from "../evals/upload-names.mjs";
 const app = fileURLToPath(new URL("../", import.meta.url));
 const target = join(app, ".eve-fixture");
 mkdirSync(target, { recursive: true });
+rmSync(join(target, "agent"), { recursive: true, force: true });
 cpSync(join(app, "agent"), join(target, "agent"), { recursive: true });
 cpSync(join(app, "evals/fixture-agent.ts"), join(target, "agent/agent.ts"));
 writeFileSync(join(target, "package.json"), JSON.stringify({ name: "belongs-to-eve", private: true, type: "module", dependencies: { eve: "1.5.0", zod: "^4.3.0" } }));

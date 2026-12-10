@@ -6,7 +6,7 @@ import fixtures from "./fixture-models.json";
 
 export default defineAgent({
   defaultTools: false,
-  model: mockModel(({ messages, lastUserMessage, toolResults }) => {
+  model: mockModel(({ messages, lastUserMessage, tools, toolResults }) => {
     const tool = (name: string, input: object) => ({ toolCalls: [{ name, input }] });
     const read = toolResults.find((row) => row.name === "read_documents");
     if (!read) return tool("read_documents", {});
@@ -30,25 +30,11 @@ export default defineAgent({
     const changedHeadline = input.includes("Revise the first Park headline after the packet.");
     const falsePageFacts = input.includes("Try false Park facts on real pages before drafting.");
     const missingTitle = input.includes("Try an Ellery draft with no death view title, then add it.");
-    if (input.includes("Ask the Ellery intake questions before drafting.")) {
-      const answers = toolResults.filter((row) => row.name === "ask_question")
-        .map((row) => (row.output as { answer?: string })?.answer);
-      if (!answers.length) return tool("ask_question", {
-        question: "Before I draw this, which state do you live in? Sam's will says Ohio, so I'll use Ohio unless you tell me otherwise.",
-        options: [
-          { label: "Different state", description: "Tell me which one." },
-          { label: "Ohio (Recommended)", description: "Matches Sam's will, page 1." },
-        ],
+    if (input.includes("Try the archived placeholder question.") && tools.some(({ name }) => name === "ask_question")) {
+      return tool("ask_question", {
+        question: "Placeholder",
+        options: [{ label: "a", description: "a" }, { label: "b", description: "b" }],
       });
-      if (answers[0] !== "Ohio (Recommended)") return "Please tell me which state.";
-      if (answers.length === 1) return tool("ask_question", {
-        question: "Should I use the uploaded documents for this review?",
-        options: [
-          { label: "Use the uploaded documents", description: "Review the folder I sent." },
-          { label: "Wait for more documents", description: "Stop the review for now." },
-        ],
-      });
-      if (answers[1] !== "Use the uploaded documents") return "Send the rest of the folder when you have it.";
     }
     const reviews = toolResults.filter((row) => row.name === "finish_review");
     const result = reviews.at(-1);
