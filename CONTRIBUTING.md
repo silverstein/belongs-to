@@ -24,7 +24,7 @@ This is the engineering side of the README. The README is for the people the fig
 
 ## Tests and the red-team
 
-`node scripts/test.mjs` breaks good models on purpose (43 cases) and checks that the right audit fails with the right message. `node scripts/redteam.mjs` attacks the facts audit with plausible wrong models and prints two lists: what it caught, and what it cannot see. The second list matters more. As of this version it cannot see a document marked read that was only skimmed, a citation to the right document but the wrong page, a value typed wrong from a statement, a beneficiary swapped for another real person, an asset left out of the model entirely, or a trust labelled with the wrong tax status while citing a memo that says otherwise. The audit proves the figure agrees with the model; a reader with the documents open proves the model agrees with the documents.
+`node scripts/test.mjs` runs 80 cases, including broken models that should fail with a specific audit message. `node scripts/redteam.mjs` attacks the facts audit with plausible wrong models and prints two lists: what it caught, and what it cannot see. The second list matters more. As of this version it cannot see a document marked read that was only skimmed, a citation to the right document but the wrong page, a value typed wrong from a statement, a beneficiary swapped for another real person, an asset left out of the model entirely, or a trust labelled with the wrong tax status while citing a memo that says otherwise. The audit proves the figure agrees with the model; a reader with the documents open proves the model agrees with the documents.
 
 ## Who has reviewed it
 

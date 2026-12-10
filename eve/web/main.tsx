@@ -317,7 +317,7 @@ function App() {
 
   if (!run || !unlocked) return <div id="app" data-stage="start"><main className="start" aria-labelledby="startH">
     <div className="start-top"><span className="wordmark">belongs-to</span></div>
-    <div className="start-body"><div><h1 className="d1" id="startH">Hand it a family’s documents.</h1>
+    <div className="start-body"><div><h1 className="d1" id="startH">Drop in your family’s documents.</h1>
       <p className="lede">It draws who owns what, cites every page, and shows the gaps in red. Nothing is drawn until a checker has tested every fact against its page and you have seen what is missing.</p>
       <ol className="promise"><li><span className="n">01</span><b>Reads every page</b>Trusts, wills, deeds, agreements, statements, forms.</li>
         <li><span className="n">02</span><b>Checks every fact</b>Each citation, amount and name is found on its page.</li>

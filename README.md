@@ -1,8 +1,12 @@
 # belongs-to
 
-**Hand it a family's documents. It draws who owns what, and where it goes when someone dies or a company sells. Every box says which page it came from. If the documents don't answer a question, the picture says so instead of making something up.**
+**Drop in your family's documents. It draws who owns what, and where it goes when someone dies or a company sells. Every box says which page it came from. If the documents don't answer a question, the picture says so instead of making something up.**
 
-Most agent demos show an agent doing more. In the eve demo, belongs-to shows what the papers leave unresolved. Each documented fact names its page. Missing answers appear as gaps, and eve draws the pages only after the family confirms.
+**The eve entry** reads your folder, checks each citation against its page, and asks you about gaps before it draws who owns what and what happens at a death.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsilverstein%2Fbelongs-to&root-directory=eve&install-command=npm%20ci&build-command=npm%20run%20build&env=BELONGS_TO_PASSWORD&project-name=belongs-to)
+
+[Run belongs-to in eve](#run-belongs-to-in-eve) · [Browse the eve source](eve/)
 
 ![When Sam dies, one rental would likely go through probate court](gallery/fig1-when-sam-dies.png)
 
@@ -62,18 +66,18 @@ The Park family is the ordinary case: two salaried people with "just" a 401(k) a
 
 ## Run belongs-to in eve
 
-A map is only as useful as the papers behind it. In the eve chat, give the agent a folder and let it read the pages. It stops to ask when a document could change who owns something or who receives it. Leave the question open and the drawing shows the gap in red. Each document fact points to a page so you can open the papers and check it yourself.
+A map is only as useful as the papers behind it. Choose a fictional family or open your own folder. The workspace shows five steps: **Read**, **Write**, **Check**, **Ask you**, and **Draw**. You can open the cited pages as the household draft takes shape and see what the checker sends back for repair. At the question, you can review the gaps before the drawings appear.
 
-Download the ownership view, the death view, and a QSBS ledger when the folder supports one. The download also includes a list of what to do and the model with its citations. Keep the files, open the HTML offline, or take them to an attorney or another AI.
+After you confirm, the ownership view and death view open inline, with a QSBS ledger when the folder supports one. Expand the drawings or export them as SVG, PNG, or PDF. You can also save the list of what to do as HTML and download the household model with its citations.
 
-Your own Vercel project runs the chat and sandbox. Document text stays in eve’s session history, and the uploaded files stay in the sandbox within your deployment. Vercel AI Gateway sends the text the agent reads to Anthropic Claude Sonnet 5.5 by default. If you set `BELONGS_TO_MODEL`, review the provider you choose before sharing documents. Start with the fictional folders.
+Your own Vercel project runs the workspace and sandbox. Document text stays in eve’s session history, and the uploaded files stay in the sandbox within your deployment. Vercel AI Gateway sends the text the agent reads to Anthropic Claude Sonnet 5.5 by default. If you set `BELONGS_TO_MODEL`, review the provider you choose before sharing documents. Start with the fictional folders.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsilverstein%2Fbelongs-to&root-directory=eve&install-command=npm%20ci&build-command=npm%20run%20build&env=BELONGS_TO_PASSWORD&project-name=belongs-to)
 
 1. Use the button to create a Vercel project from the full repository. The button selects `eve` as Root Directory, `npm ci` for install, and `npm run build` for build. Use Node.js 24.x and keep the build output setting at its default so the Eve Vite plugin can assemble the web app and agent service. [Vercel Deploy Button build settings](https://vercel.com/docs/deploy-button/build-settings)
 2. Keep **Include source files outside of the Root Directory in the Build Step** enabled under **Build and Deployment**. Vercel enables it by default on new projects. The install step in `eve` reads the kit, examples, and references from the same repository. Enable the setting before building if reusing a project where it was turned off. [Vercel monorepo settings](https://vercel.com/docs/monorepos/monorepo-faq#can-i-share-source-files-between-projects-are-shared-packages-supported)
 3. Set `BELONGS_TO_PASSWORD` to a long, unique password. This shared password has no attempt limit, and everyone with it shares the deployment's account. Vercel supplies project credentials for Sandbox and AI Gateway on hosted deployments. Eve prepares the Sandbox snapshot during the build. Set `BELONGS_TO_MODEL` to choose another Gateway model.
-4. Open the app and enter the family password to enable the example buttons and folder picker. At the review question, choose **Show the pages** to leave the gaps visible. If you choose **I have another document**, you can start with the complete folder or ask to continue this review and choose **Show the pages**.
+4. Open the app and enter the family password to enable the example buttons and folder picker. At the review question, choose **Show the pages** to draw with the gaps left open. **I have another document** reveals a file picker for a Markdown or text file. Select a file to check the updated folder.
 
 For local development, use Node 24 and a running Docker engine. Set `AI_GATEWAY_API_KEY` in your shell for a live model, then run:
 
@@ -85,7 +89,7 @@ npm run dev
 
 Open the URL printed by Vite. Use `npm run dev:agent -- --no-ui` to run the eve HTTP agent by itself. The folder picker accepts UTF-8 Markdown and text documents with unique filenames. Use headings such as `## Page 2` to preserve page numbers. A plain file without headings is page 1. Copy scans and PDFs to page-labelled text before uploading. The example buttons send the same fictional source files you can select under `examples/<family>/documents/`.
 
-If the host runs out of file watchers, use the compiled agent with the same chat. Run `npm run build:eve`, then `EVE_DEV=1 npx eve start --host 127.0.0.1 --port 2000`. In a second terminal, run `EVE_BASE_URL=http://127.0.0.1:2000 npm run dev`.
+If the host runs out of file watchers, use the compiled agent with the same workspace. Run `npm run build:eve`, then `EVE_DEV=1 npx eve start --host 127.0.0.1 --port 2000`. In a second terminal, run `EVE_BASE_URL=http://127.0.0.1:2000 npm run dev`.
 
 ### Check the examples
 
@@ -105,7 +109,7 @@ npm run eval -- --url http://127.0.0.1:2000 --exclude-tag fixture --max-concurre
 
 Each eve eval sends one folder, answers the review confirmation, and inspects the returned files. It checks literal evidence on cited pages and verifies specific known facts against the fictional papers. Both audits pass before the family is asked, and pages are drawn after confirmation. Layout edits reuse the answer when the facts, gaps and wording stay the same. Changing a headline, note or task asks the family to confirm again.
 
-The chat shows which documents were read, which checks passed, and what the agent had to repair. After confirmation, the pages open inline. Each page can also be expanded or saved as an offline HTML file.
+The workspace shows which documents were read, which checks passed, and what the agent repaired. After confirmation, the drawings open inline and can be expanded.
 
 Set `BELONGS_TO_PACKET_DIR` to an absolute directory when running the eval to save its downloadable files under the session and review call IDs. To recover files from a saved Eve case, run `node scripts/export-packet.mjs <eval-case.json> <output-directory>` from `eve/`. The saved HTML includes its fonts and opens offline.
 
@@ -118,7 +122,7 @@ node scripts/fixture-target.mjs
 (cd .eve-fixture && EVE_DEV=1 ../node_modules/.bin/eve start --host 127.0.0.1 --port 4289)
 ```
 
-With the fixture server running, use `npm run eval -- --url http://127.0.0.1:4289 --max-concurrency 1` from `eve/` in another terminal. The fixtures cover a missing title, intake answers, bad names and amounts on real pages, layout repairs, renewed confirmation after a headline or fact changes, and choosing to proceed after asking to add a document. The live eval measures whether the model extracts the expected facts and returns a checked packet. From the repository root, run `eve/node_modules/.bin/tsc -p eve` after `npm ci` in `eve/`.
+With the fixture server running, use `npm run eval -- --url http://127.0.0.1:4289 --max-concurrency 1` from `eve/` in another terminal. The fixtures cover a missing title, the first question coming from the checked draft, bad names and amounts on real pages, layout repairs, renewed confirmation after a headline or fact changes, and choosing to proceed after asking to add a document. The live eval measures whether the model extracts the expected facts and returns a checked packet. From the repository root, run `eve/node_modules/.bin/tsc -p eve` after `npm ci` in `eve/`.
 
 The Chrome sign in check takes two loopback Vite URLs. Point the first at a compiled fixture started with `BELONGS_TO_PASSWORD=round10-fictional-fixture` and point the second at a fixture started with `EVE_DEV=1` and an empty password. Set the same password setting on each Vite process. Run `node scripts/check-browser-auth.mjs <protected-url> <local-url>` from `eve/` with Playwright available. You can set `BELONGS_TO_PLAYWRIGHT` to a local Playwright module path.
 
